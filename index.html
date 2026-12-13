@@ -76,23 +76,33 @@ body.on-light .top.is-solid{background:rgba(255,255,255,.86)}
 .hero__intro{grid-column:8 / span 5;margin-top:clamp(36px, 4vw, 56px)}
 .hero__intro .lead{color:var(--white)}
 .hero__intro .lead span{color:var(--on-dark-2)}
-.hero__title{margin:0;font-weight:400}
-.hero__title .l1{display:block;font-family:var(--display);font-stretch:62%;font-weight:800;text-transform:uppercase;letter-spacing:-.01em;line-height:.86;
+.hero__title{margin:0;font-weight:400;position:relative;z-index:1}
+.hero__title .l1{display:block;color:transparent;-webkit-text-stroke:2px var(--white);background:linear-gradient(var(--white),var(--white)) no-repeat 0 0 / calc(var(--fill,0) * 100%) 100%;-webkit-background-clip:text;background-clip:text;font-family:var(--display);font-stretch:62%;font-weight:800;text-transform:uppercase;letter-spacing:-.01em;line-height:.86;
   font-size:clamp(76px, 12.4vw, 184px)}
 .hero__title .l2{display:block;text-align:right;white-space:nowrap;margin-top:.02em;font-family:var(--serif);font-style:italic;letter-spacing:-.02em;line-height:.95;
   font-size:clamp(64px, 10.2vw, 156px)}
 /* a intervenção: "Depois desenho." selecionado como uma camada */
 .sel{position:relative;display:inline-block;padding:0 .14em .04em .06em}
-.sel::before{content:"";position:absolute;inset:.08em 0 .02em;border:1.5px solid var(--purple);pointer-events:none}
-.sel i{position:absolute;width:11px;height:11px;background:var(--black);border:1.5px solid var(--purple)}
+.sel b{position:absolute;background:var(--purple);pointer-events:none;transition:transform .35s var(--ease)}
+.sel b:nth-of-type(1){left:0;right:0;top:.08em;height:1.5px;transform-origin:left;transform:scaleX(0);transition-delay:.6s}
+.sel b:nth-of-type(2){right:0;top:.08em;bottom:.02em;width:1.5px;transform-origin:top;transform:scaleY(0);transition-delay:.95s}
+.sel b:nth-of-type(3){left:0;right:0;bottom:.02em;height:1.5px;transform-origin:right;transform:scaleX(0);transition-delay:1.3s}
+.sel b:nth-of-type(4){left:0;top:.08em;bottom:.02em;width:1.5px;transform-origin:bottom;transform:scaleY(0);transition-delay:1.65s}
+.sel i{position:absolute;width:11px;height:11px;background:var(--black);border:1.5px solid var(--purple);pointer-events:none;transform:scale(var(--s,1));transition:opacity .3s var(--ease), scale .45s cubic-bezier(.34,1.56,.64,1), transform .25s var(--ease), background-color .25s}
 .sel i:nth-of-type(1){left:-5px;top:calc(.08em - 5px)}.sel i:nth-of-type(2){right:-5px;top:calc(.08em - 5px)}
 .sel i:nth-of-type(3){left:-5px;bottom:calc(.02em - 5px)}.sel i:nth-of-type(4){right:-5px;bottom:calc(.02em - 5px)}
 .hero__title .l1,.hero__title .l2,.hero__intro{opacity:0;transform:translateY(18px);transition:opacity .9s var(--ease), transform 1s var(--ease)}
+.hero__title .l1{transition:opacity .9s var(--ease), transform 1s var(--ease), background-size .5s var(--ease)}
+@media (hover:hover){.hero__title .l1:hover{background-size:100% 100%}}
 .hero__title .l2{transition-delay:.12s}
 .hero__intro{transition-delay:.24s}
-.sel::before,.sel i{opacity:0;transition:opacity .5s var(--ease) .7s}
+.sel i{opacity:0;scale:.2}
+.sel i:nth-of-type(1){transition-delay:.5s,.5s,0s,0s}.sel i:nth-of-type(2){transition-delay:.95s,.95s,0s,0s}
+.sel i:nth-of-type(4){transition-delay:1.3s,1.3s,0s,0s}.sel i:nth-of-type(3){transition-delay:1.65s,1.65s,0s,0s}
+.sel:hover i{background:var(--purple)}
 .is-ready .hero__title .l1,.is-ready .hero__title .l2,.is-ready .hero__intro{opacity:1;transform:none}
-.is-ready .sel::before,.is-ready .sel i{opacity:1}
+.is-ready .sel b{transform:none}
+.is-ready .sel i{opacity:1;scale:1}
 
 /* ===================== ÁREA CLARA ===================== */
 .light{position:relative;z-index:2;background:var(--white);color:var(--ink);border-radius:28px 28px 0 0}
@@ -199,6 +209,7 @@ body.on-light .top.is-solid{background:rgba(255,255,255,.86)}
   .foot{flex-direction:column}
 }
 @media (prefers-reduced-motion:reduce){
+  .sel b,.sel i{transition-delay:0s !important}
   *,*::before,*::after{transition-duration:.01ms !important}
   html{scroll-behavior:auto}
 }
@@ -222,7 +233,7 @@ body.on-light .top.is-solid{background:rgba(255,255,255,.86)}
   <section class="hero wrap" id="top" aria-labelledby="hero-title">
     <h1 class="hero__title" id="hero-title">
       <span class="l1" data-i18n="h1a">Primeiro entendo.</span>
-      <span class="l2"><span class="sel"><span data-i18n="h1b">Depois desenho.</span><i></i><i></i><i></i><i></i></span></span>
+      <span class="l2"><span class="sel"><span data-i18n="h1b">Depois desenho.</span><b></b><b></b><b></b><b></b><i></i><i></i><i></i><i></i></span></span>
     </h1>
     <div class="cols">
       <div class="hero__intro">
@@ -383,6 +394,22 @@ $$("[data-copy]").forEach(b => b.addEventListener("click", async () => {
   await copy(b.dataset.copy); b.classList.add("is-copied"); state.textContent = I18N[lang].copied;
   clearTimeout(tt); tt = setTimeout(() => { b.classList.remove("is-copied"); state.textContent = ""; }, 2200);
 }));
+
+/* hero: o esboço se preenche ao rolar; os cantos reagem ao cursor */
+(() => {
+  const hero = $(".hero"), l1 = $(".hero__title .l1"), sel = $(".sel");
+  if (!hero || !l1 || !sel) return;
+  let tick = false;
+  const fill = () => { const p = Math.min(1, Math.max(0, scrollY / (hero.offsetHeight * .62))); l1.style.setProperty("--fill", p.toFixed(3)); tick = false; };
+  addEventListener("scroll", () => { if (!tick){ tick = true; requestAnimationFrame(fill); } }, { passive:true }); fill();
+  if (!matchMedia("(hover:hover) and (pointer:fine)").matches) return;
+  const handles = $$("i", sel);
+  hero.addEventListener("pointermove", e => {
+    handles.forEach(h => { const r = h.getBoundingClientRect(), d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+      h.style.setProperty("--s", (1 + Math.max(0, (150 - d) / 150) * .9).toFixed(2)); });
+  }, { passive:true });
+  hero.addEventListener("pointerleave", () => handles.forEach(h => h.style.setProperty("--s", 1)));
+})();
 
 /* header: sólido depois do topo, some ao descer, volta ao subir, inverte sobre o branco */
 const top = $(".top"), light = $(".light"); let lastY = scrollY, ticking = false;
